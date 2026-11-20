@@ -70,5 +70,12 @@ in {
         # has none.
         SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
       });
+
+    # The Dockerfile's builder image must match the flake's rustc; see
+    # scripts/check-toolchain-pin.sh.
+    toolchain-pin = pkgs.runCommand "axon-toolchain-pin" {nativeBuildInputs = [toolchain pkgs.gawk];} ''
+      bash ${../scripts/check-toolchain-pin.sh} ${../Dockerfile}
+      touch $out
+    '';
   };
 }
